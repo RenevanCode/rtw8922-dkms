@@ -1,0 +1,15 @@
+# 构建产物
+*.deb
+*.log
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+
+# 系统文件
+.DS_Store
+Thumbs.db
