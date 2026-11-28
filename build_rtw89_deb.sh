@@ -11,7 +11,7 @@ SRC_DIR="$(cd "$(dirname "$0")" && pwd)/rtw89/rtw89-main"
 ARCH="amd64"
 VERSION="6.16"
 PKGNAME="rtw8922-dkms"
-DEB_REV="0ubuntu1"
+DEB_REV="0ubuntu2"
 DEB_NAME="${PKGNAME}_${VERSION}-${DEB_REV}_${ARCH}.deb"
 
 if [ ! -f "$SRC_DIR/dkms.conf" ]; then
@@ -44,16 +44,17 @@ Description: Realtek rtw89 wireless drivers (DKMS)
  This package provides the out-of-tree Realtek rtw89 drivers via DKMS,
  covering: RTL8851B, RTL8852A/B/C, RTL8852BT, RTL8922A and related USB/PCIe
  variants. Installed modules are rebuilt automatically on kernel upgrades.
-Maintainer: rtw89-dkms <nobody@local>
+Maintainer: RenevanCode <1534565383@qq.com>
 EOF
 
 # ---- preinst: 清理旧版本残留 ----
 cat > "$BUILD_DIR/DEBIAN/preinst" <<'EOF'
 #!/bin/bash
 set -e
+DKMS_VER="__DKMS_VER__"
 # 如果旧版本 rtw89 已在 DKMS 注册, 先移除
 if dkms status 2>/dev/null | grep -q "^rtw89"; then
-    dkms remove -m rtw89 -v 6.16 --all 2>/dev/null || true
+    dkms remove -m rtw89 -v "$DKMS_VER" --all 2>/dev/null || true
 fi
 # 卸载所有 rtw89_* 模块, 避免编译时被占用
 for mod in $(lsmod | awk '/^rtw89/{print $1}'); do
@@ -68,7 +69,7 @@ cat > "$BUILD_DIR/DEBIAN/postinst" <<'EOF'
 #!/bin/bash
 set -e
 
-DKMS_VER="6.16"
+DKMS_VER="__DKMS_VER__"
 
 # 0. 动态检查当前运行内核的头文件, 缺了才装 (避免拉 5.15 GA 头文件)
 KVER="$(uname -r)"
@@ -90,6 +91,8 @@ dkms install -m rtw89 -v "$DKMS_VER" -k "$KVER"
 # 2. 安装固件到 /lib/firmware/rtw89/ (驱动加载必需)
 install -d /lib/firmware/rtw89
 install -m 644 /usr/src/rtw89-${DKMS_VER}/firmware/*.bin /lib/firmware/rtw89/
+# 固件许可证必须随固件一起分发
+install -m 644 /usr/src/rtw89-${DKMS_VER}/firmware/LICENCE.rtlwifi_firmware.txt /lib/firmware/rtw89/
 
 # 3. 安装 modprobe 配置
 install -D -m 644 /usr/src/rtw89-${DKMS_VER}/rtw89.conf /etc/modprobe.d/rtw89.conf
@@ -112,7 +115,7 @@ chmod 755 "$BUILD_DIR/DEBIAN/postinst"
 cat > "$BUILD_DIR/DEBIAN/prerm" <<'EOF'
 #!/bin/bash
 set -e
-DKMS_VER="6.16"
+DKMS_VER="__DKMS_VER__"
 # 卸载所有 rtw89_* 模块
 for mod in $(lsmod | awk '/^rtw89/{print $1}'); do
     rmmod "$mod" 2>/dev/null || true
@@ -134,6 +137,11 @@ fi
 exit 0
 EOF
 chmod 755 "$BUILD_DIR/DEBIAN/postrm"
+
+# 统一注入 DKMS 版本号, 避免 preinst/postinst/prerm 多处硬编码
+for f in preinst postinst prerm; do
+    sed -i "s/__DKMS_VER__/${VERSION}/g" "$BUILD_DIR/DEBIAN/$f"
+done
 
 echo ">>> 计算目录大小并修正"
 SIZE=$(du -sk "$BUILD_DIR/usr" | cut -f1)

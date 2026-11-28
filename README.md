@@ -34,7 +34,7 @@ Realtek RTL8922AE（Wi-Fi 7）及 rtw89 系列无线网卡在 Ubuntu / Debian �
 从 [Releases](../../releases) 下载对应架构的 deb 后执行：
 
 ```bash
-sudo apt install ./rtw8922-dkms_6.16-0ubuntu1_amd64.deb
+sudo apt install ./rtw8922-dkms_6.16-0ubuntu2_amd64.deb
 ```
 
 ### 方式二：本地构建后安装
@@ -42,7 +42,7 @@ sudo apt install ./rtw8922-dkms_6.16-0ubuntu1_amd64.deb
 ```bash
 chmod +x build_rtw89_deb.sh
 ./build_rtw89_deb.sh
-sudo apt install ./rtw8922-dkms_6.16-0ubuntu1_amd64.deb
+sudo apt install ./rtw8922-dkms_6.16-0ubuntu2_amd64.deb
 ```
 
 安装包会自动完成以下操作：
@@ -111,5 +111,5 @@ This repository only adds Debian packaging (`build_rtw89_deb.sh`) on top of
 the upstream source.
 
 ```bash
-sudo apt install ./rtw8922-dkms_6.16-0ubuntu1_amd64.deb
+sudo apt install ./rtw8922-dkms_6.16-0ubuntu2_amd64.deb
 ```
